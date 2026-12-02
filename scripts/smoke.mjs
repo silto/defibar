@@ -26,11 +26,15 @@ async function search(query) {
   if (!Array.isArray(results) || results.length === 0) {
     throw new Error(`GraphQL search returned no results for ${JSON.stringify(query)}`);
   }
+  let navigableCount = 0;
   for (const result of results) {
-    if (!result.id || !result.name || !/^https?:\/\//.test(result.url)) {
+    if (!result.id || !result.name || typeof result.url !== 'string' ||
+        (result.url !== '' && !/^https?:\/\//.test(result.url))) {
       throw new Error('GraphQL search returned an invalid protocol');
     }
+    if (result.url !== '') navigableCount++;
   }
+  if (navigableCount === 0) throw new Error('GraphQL search returned no navigable protocols');
   return results.length;
 }
 
